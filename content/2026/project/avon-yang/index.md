@@ -133,9 +133,32 @@ Two things changed after the proposal. The metric is log loss, not Brier, becaus
 
 ## Demo and repository
 
-- **Repository:** [github.com/AvonYangXX1/cs2680-medical-rsi](https://github.com/AvonYangXX1/cs2680-medical-rsi) — loop code (roles, skills, deterministic audit, evaluator), `poster_data/` with the aggregate CSVs behind every figure, `scripts/figures.py` that regenerates them, `NUMBERS.md` mapping each plotted value to its file and column, and a synthetic cohort so `make smoke` runs one generation end to end on CPU. HPFS data stay on FASRC; no participant-level data leave the cluster.
-- **Demo:** at the poster session I replayed one g04 generation from the saved logs: strategist hypotheses → screening table → hill-climb ledger → audit → the held-out look. The same replay is `poster_data/README.md` plus the figures above.
-- **Environment:** Python 3.11, LightGBM, lifelines-style IPCW scoring in the frozen evaluator; Slurm on FASRC (CPU nodes for every hill-climb job, one A100 for the transformer screen); Claude Code with Claude Opus for every agent role, Nov 2026.
+- **Repository:** none public. HPFS is Level 3 restricted data under a Harvard data-use agreement, and the loop's code, prompts and logs are tied to that environment, so I am not publishing them. The code lives in my lab's private repository on FASRC.
+- **What is reproducible from this post:** every number in every figure is an aggregate read from a saved run ledger or evaluation report, never recomputed; the table of plotted values with their source file and column is in the collapsed block below. The figures were drawn by a 150-line matplotlib script that reads only those aggregate CSVs. I am happy to share the aggregate CSVs and the script with course staff on request.
+- **Demo:** at the poster session I replayed one g04 generation from the saved logs: strategist hypotheses → screening table → hill-climb ledger → audit → the held-out look. The figures above are that replay.
+- **Environment:** Python 3.11, LightGBM, IPCW scoring in a frozen evaluator; Slurm on FASRC (CPU nodes for every hill-climb job, one GPU node for the transformer screen); Claude Code with Claude Opus for every agent role, Nov 2026.
+
+{{< collapse summary="Every plotted value and where it comes from" >}}
+
+| figure | label | value | file | column | split |
+|---|---|---|---|---|---|
+| F1 | screened start | 0.989263 | g04_hillclimb.csv | dev_score_oof_primary | OOF nested 5×3 |
+| F1 | exp 03 early stopping | 0.988301 | g04_hillclimb.csv | dev_score_oof_primary | OOF, seed 0 |
+| F1 | exp 06 cross-endpoint chain | 0.987960 | g04_hillclimb.csv | dev_score_oof_primary | OOF, seed 0 |
+| F1 | exp 10 early stop + 2004 origins | 0.987280 | g04_hillclimb.csv | dev_score_oof_primary | OOF, seed 0 |
+| F1 | exp 15 + refit | 0.986609 | g04_hillclimb.csv | dev_score_oof_primary | OOF, seed 0 |
+| F1 | exp 17 lower learning rate | 0.986109 | g04_hillclimb.csv | dev_score_oof_primary | OOF, seed 0 |
+| F1 | final, 3-seed median | 0.986427 | g04_seeds.csv | oof_primary | OOF, seeds 0/1/2 = 0.986446 / 0.986427 / 0.986368 |
+| F2 | start GBM, OOF | 0.989263 | g04_baselines.csv | score | OOF |
+| F2 | start GBM, held-out | 0.984999 | g04_baselines.csv | score | holdout_v3 look #3 |
+| F2 | final GBM, OOF | 0.9864 [0.9847, 0.9882] | g04_baselines.csv | score, ci_lo, ci_hi | OOF, seed s1 bootstrap |
+| F2 | final GBM, held-out | 0.98337 [0.9786, 0.9879] | g04_baselines.csv | score, ci_lo, ci_hi | holdout_v3 look #3, seed s1 |
+| F3 | CHD / stroke / T2D / death / hard CVD / cancer | 0.985 / 0.995 / 0.970 / 0.962 / 0.994 / 0.994 | holdout.csv | ratio_* | holdout_v3 look #3, seed s1 |
+| table | g01–g04 dev ratio vs Cox | 0.996 / 0.982 / 0.984 / 0.981 | generations.csv | final_dev_ratio_vs_cox | DEV (g01–g03, derived), OOF (g04) |
+| table | agent cost USD | 25.02 / 29.41 / 33.48 / 59.62 | generations.csv | agent_cost_usd | session ledger, all roles |
+| table | GPU-hours | 0 / 0 / 0 / 1.79 | generations.csv | gpu_hours | Slurm ledger |
+
+{{< /collapse >}}
 
 ## AI use
 
